@@ -19,8 +19,8 @@ A comprehensive Laravel package for handling massive PDF documents with page-by-
 
 ## Requirements
 
-- PHP 8.1+
-- Laravel 11.9+
+- PHP 8.2+
+- Laravel 12 or 13 (Laravel 13 needs PHP 8.3+)
 - MySQL 5.7+ (with FULLTEXT search support)
 - Redis (recommended for caching)
 - Queue driver (Redis/Database recommended)

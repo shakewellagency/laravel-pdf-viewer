@@ -35,7 +35,7 @@ A comprehensive, enterprise-grade Laravel package for processing massive PDF doc
 ## Requirements
 
 - PHP 8.2+
-- Laravel 11.0+ or 12.0+
+- Laravel 12 or 13 (Laravel 13 needs PHP 8.3+)
 - MySQL 5.7+ (with FULLTEXT search support) or PostgreSQL 10+ or SQLite 3.25+
 - Redis (recommended for caching and queues)
 - Queue driver (Redis/Database recommended for production)

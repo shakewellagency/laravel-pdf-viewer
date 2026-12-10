@@ -43,9 +43,9 @@ We actively welcome your pull requests:
 
 ### Prerequisites
 
-- PHP 8.1 or higher
+- PHP 8.2 or higher (8.3 or higher for Laravel 13)
 - Composer
-- Laravel 11.9+
+- Laravel 12 or 13
 - MySQL 5.7+ or SQLite for testing
 - Redis (for caching tests)
 

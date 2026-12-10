@@ -6,8 +6,8 @@ This guide covers deployment considerations and best practices for the Laravel P
 
 ### System Requirements Verification
 
-- [ ] **PHP 8.1+** with required extensions (fileinfo, zip, gd)
-- [ ] **Laravel 11.9+** installed and configured
+- [ ] **PHP 8.2+** (8.3+ for Laravel 13) with required extensions (fileinfo, zip, gd)
+- [ ] **Laravel 12 or 13** installed and configured
 - [ ] **MySQL 5.7+** with FULLTEXT search support enabled
 - [ ] **Redis** server for caching (recommended)
 - [ ] **Queue worker** capability (Redis/Database)
