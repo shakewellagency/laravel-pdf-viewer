@@ -11,6 +11,8 @@ class SearchTest extends TestCase
 {
     public function test_can_search_documents_by_title(): void
     {
+        $this->requireFulltextSearch();
+
         $document = PdfDocument::factory()->create([
             'title' => 'Aviation Safety Manual',
             'is_searchable' => true,
@@ -36,6 +38,8 @@ class SearchTest extends TestCase
 
     public function test_can_search_pages_by_content(): void
     {
+        $this->requireFulltextSearch();
+
         $document = PdfDocument::factory()->create([
             'is_searchable' => true,
             'status' => 'completed',
@@ -54,7 +58,7 @@ class SearchTest extends TestCase
         );
 
         $response = $this->actingAsUser()
-            ->getJson('/api/pdf-viewer/search/documents/{$document->hash}?q=safety procedures');
+            ->getJson("/api/pdf-viewer/search/documents/{$document->hash}?q=safety procedures");
 
         $response->assertStatus(200)
             ->assertJsonStructure([
@@ -93,6 +97,8 @@ class SearchTest extends TestCase
 
     public function test_search_returns_empty_results_for_no_matches(): void
     {
+        $this->requireFulltextSearch();
+
         $response = $this->actingAsUser()
             ->getJson('/api/pdf-viewer/search?q=nonexistentquery');
 
@@ -107,8 +113,11 @@ class SearchTest extends TestCase
             'is_searchable' => true,
         ]);
 
+        // Suggestions only come from completed, parsed pages
         $page = PdfDocumentPage::factory()->create([
             'pdf_document_id' => $document->id,
+            'status' => 'completed',
+            'is_parsed' => true,
         ]);
 
         // Create page content in the separate content table
@@ -122,12 +131,16 @@ class SearchTest extends TestCase
 
         $response->assertStatus(200)
             ->assertJsonStructure([
-                'suggestions' => [],
+                'data' => [],
+                'meta' => ['query', 'limit', 'count'],
             ]);
+        $this->assertContains('aviation', $response->json('data'));
     }
 
     public function test_search_with_filters_applies_constraints(): void
     {
+        $this->requireFulltextSearch();
+
         $document1 = PdfDocument::factory()->create([
             'title' => 'Aviation Safety',
             'status' => 'completed',
@@ -158,6 +171,8 @@ class SearchTest extends TestCase
 
     public function test_search_handles_pagination(): void
     {
+        $this->requireFulltextSearch();
+
         PdfDocument::factory()->count(15)->create([
             'title' => 'Aviation Document',
             'is_searchable' => true,
@@ -175,6 +190,8 @@ class SearchTest extends TestCase
 
     public function test_search_excludes_non_searchable_documents(): void
     {
+        $this->requireFulltextSearch();
+
         $searchableDoc = PdfDocument::factory()->create([
             'title' => 'Aviation Safety Manual',
             'is_searchable' => true,

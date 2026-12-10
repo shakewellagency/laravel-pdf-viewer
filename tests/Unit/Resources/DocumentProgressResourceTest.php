@@ -20,7 +20,6 @@ class DocumentProgressResourceTest extends TestCase
             'status' => 'processing',
             'page_count' => 10,
             'is_searchable' => true,
-            'processing_progress' => 45.5,
             'processing_started_at' => now()->subHours(2),
         ]);
 
@@ -47,7 +46,17 @@ class DocumentProgressResourceTest extends TestCase
         $this->assertEquals(4, $result['completed_pages']);
         $this->assertEquals(1, $result['failed_pages']);
         $this->assertTrue($result['is_searchable']);
-        $this->assertEquals(45.5, $result['processing_progress']);
+    }
+
+    public function test_outputs_stored_processing_progress(): void
+    {
+        $this->skipKnownBug('processing_progress was dropped from pdf_documents, so the resource always outputs null');
+
+        $document = PdfDocument::factory()->create(['status' => 'processing']);
+
+        $result = (new DocumentProgressResource($document))->toArray(new Request());
+
+        $this->assertNotNull($result['processing_progress']);
     }
 
     public function test_includes_processing_error_when_failed(): void

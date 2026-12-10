@@ -189,8 +189,8 @@ class DocumentServiceTest extends TestCase
     {
         $document = PdfDocument::factory()->create([
             'title' => 'Original Title',
-            'metadata' => ['author' => 'Original Author'],
         ]);
+        $document->setMetadata('author', 'Original Author');
 
         $updateData = [
             'title' => 'Updated Title',
@@ -209,7 +209,7 @@ class DocumentServiceTest extends TestCase
 
         $document->refresh();
         $this->assertEquals('Updated Title', $document->title);
-        $this->assertEquals(['author' => 'Original Author', 'subject' => 'Updated Subject'], $document->metadata);
+        $this->assertEquals(['author' => 'Original Author', 'subject' => 'Updated Subject'], $document->getAllMetadata());
     }
 
     public function test_delete_removes_document_and_invalidates_cache(): void
@@ -265,11 +265,5 @@ class DocumentServiceTest extends TestCase
 
         $this->assertEquals(1, $result->count());
         $this->assertEquals('completed', $result->first()->status);
-    }
-
-    protected function tearDown(): void
-    {
-        Mockery::close();
-        parent::tearDown();
     }
 }
