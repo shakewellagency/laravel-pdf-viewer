@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+- **Laravel 11 support**: `illuminate/*` now requires `^12.0` and `orchestra/testbench` `^10.0`. Every Laravel 11 release has unfixed security advisories, so Composer no longer installs it by default. Apps still on Laravel 11 can stay on v2.5.x.
+
 ## [1.0.2] - 2025-08-22
 
 ### Fixed
