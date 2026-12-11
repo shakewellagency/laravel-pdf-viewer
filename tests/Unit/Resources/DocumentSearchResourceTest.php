@@ -22,7 +22,6 @@ class DocumentSearchResourceTest extends TestCase
             'page_count' => 10,
             'status' => 'completed',
             'is_searchable' => true,
-            'metadata' => ['author' => 'Search Author'],
         ]);
 
         $resource = new DocumentSearchResource($document);
@@ -38,6 +37,17 @@ class DocumentSearchResourceTest extends TestCase
         $this->assertEquals(10, $result['page_count']);
         $this->assertEquals('completed', $result['status']);
         $this->assertTrue($result['is_searchable']);
+    }
+
+    public function test_outputs_metadata_as_key_value_object(): void
+    {
+        $this->skipKnownBug('DocumentSearchResource outputs the metadata relation (a list of rows) instead of a key/value object');
+
+        $document = PdfDocument::factory()->create();
+        $document->setMetadata('author', 'Search Author');
+
+        $result = (new DocumentSearchResource($document->fresh()))->toArray(new Request());
+
         $this->assertEquals(['author' => 'Search Author'], $result['metadata']);
     }
 

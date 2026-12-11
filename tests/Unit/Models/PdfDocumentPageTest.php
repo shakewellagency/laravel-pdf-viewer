@@ -3,6 +3,7 @@
 namespace Shakewellagency\LaravelPdfViewer\Tests\Unit\Models;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Shakewellagency\LaravelPdfViewer\Models\PdfDocument;
 use Shakewellagency\LaravelPdfViewer\Models\PdfDocumentPage;
 use Shakewellagency\LaravelPdfViewer\Tests\TestCase;
@@ -15,10 +16,9 @@ class PdfDocumentPageTest extends TestCase
     {
         $document = PdfDocument::factory()->create();
         
-        $page = PdfDocumentPage::factory()->create([
+        $page = PdfDocumentPage::factory()->withContent('Test page content')->create([
             'pdf_document_id' => $document->id,
             'page_number' => 1,
-            'content' => 'Test page content',
             'status' => 'completed',
         ]);
 
@@ -26,8 +26,11 @@ class PdfDocumentPageTest extends TestCase
             'id' => $page->id,
             'pdf_document_id' => $document->id,
             'page_number' => 1,
-            'content' => 'Test page content',
             'status' => 'completed',
+        ]);
+        $this->assertDatabaseHas('pdf_page_content', [
+            'page_id' => $page->id,
+            'content' => 'Test page content',
         ]);
     }
 
@@ -77,14 +80,14 @@ class PdfDocumentPageTest extends TestCase
 
     public function test_with_content_scope(): void
     {
-        PdfDocumentPage::factory()->create(['content' => 'Some content']);
-        PdfDocumentPage::factory()->create(['content' => null]);
-        PdfDocumentPage::factory()->create(['content' => '']);
+        PdfDocumentPage::factory()->withContent('Some content')->create();
+        PdfDocumentPage::factory()->withContent(null)->create();
+        PdfDocumentPage::factory()->withContent('')->create();
 
         $pagesWithContent = PdfDocumentPage::withContent()->get();
 
         $this->assertCount(1, $pagesWithContent);
-        $this->assertEquals('Some content', $pagesWithContent->first()->content);
+        $this->assertEquals('Some content', $pagesWithContent->first()->content->content);
     }
 
     public function test_for_document_scope(): void
@@ -104,18 +107,18 @@ class PdfDocumentPageTest extends TestCase
     public function test_get_search_snippet_method(): void
     {
         $content = 'This is a long piece of content with the word aviation in it for testing search snippets.';
-        $page = PdfDocumentPage::factory()->create(['content' => $content]);
+        $page = PdfDocumentPage::factory()->withContent($content)->create();
 
         $snippet = $page->getSearchSnippet('aviation', 50);
 
         $this->assertStringContainsString('aviation', $snippet);
-        $this->assertLessThanOrEqual(53, strlen($snippet)); // 50 + "..." = 53
+        $this->assertLessThanOrEqual(56, strlen($snippet)); // 50 + "..." at both ends
     }
 
     public function test_get_search_snippet_with_no_match(): void
     {
         $content = 'This is some content without the search term.';
-        $page = PdfDocumentPage::factory()->create(['content' => $content]);
+        $page = PdfDocumentPage::factory()->withContent($content)->create();
 
         $snippet = $page->getSearchSnippet('nonexistent', 20);
 
@@ -124,9 +127,7 @@ class PdfDocumentPageTest extends TestCase
 
     public function test_highlight_content_method(): void
     {
-        $page = PdfDocumentPage::factory()->create([
-            'content' => 'This content has aviation safety information.'
-        ]);
+        $page = PdfDocumentPage::factory()->withContent('This content has aviation safety information.')->create();
 
         $highlighted = $page->highlightContent('aviation');
 
@@ -138,9 +139,7 @@ class PdfDocumentPageTest extends TestCase
 
     public function test_highlight_content_with_custom_tag(): void
     {
-        $page = PdfDocumentPage::factory()->create([
-            'content' => 'This content has aviation safety information.'
-        ]);
+        $page = PdfDocumentPage::factory()->withContent('This content has aviation safety information.')->create();
 
         $highlighted = $page->highlightContent('aviation', 'strong');
 
@@ -152,27 +151,23 @@ class PdfDocumentPageTest extends TestCase
 
     public function test_get_content_length_attribute(): void
     {
-        $page = PdfDocumentPage::factory()->create([
-            'content' => '<p>This is <strong>HTML</strong> content.</p>'
-        ]);
+        $page = PdfDocumentPage::factory()->withContent('<p>This is <strong>HTML</strong> content.</p>')->create();
 
-        $this->assertEquals(25, $page->getContentLengthAttribute()); // Length without HTML tags
+        $this->assertEquals(21, $page->getContentLengthAttribute()); // "This is HTML content." without tags
     }
 
     public function test_get_word_count_attribute(): void
     {
-        $page = PdfDocumentPage::factory()->create([
-            'content' => '<p>This is a test content with HTML tags.</p>'
-        ]);
+        $page = PdfDocumentPage::factory()->withContent('<p>This is a test content with HTML tags.</p>')->create();
 
-        $this->assertEquals(9, $page->getWordCountAttribute());
+        $this->assertEquals(8, $page->getWordCountAttribute());
     }
 
     public function test_has_content_method(): void
     {
-        $pageWithContent = PdfDocumentPage::factory()->create(['content' => 'Some content']);
-        $pageWithoutContent = PdfDocumentPage::factory()->create(['content' => null]);
-        $pageWithEmptyContent = PdfDocumentPage::factory()->create(['content' => '   ']);
+        $pageWithContent = PdfDocumentPage::factory()->withContent('Some content')->create();
+        $pageWithoutContent = PdfDocumentPage::factory()->withContent(null)->create();
+        $pageWithEmptyContent = PdfDocumentPage::factory()->withContent('   ')->create();
 
         $this->assertTrue($pageWithContent->hasContent());
         $this->assertFalse($pageWithoutContent->hasContent());
@@ -196,10 +191,9 @@ class PdfDocumentPageTest extends TestCase
     public function test_should_be_searchable_method(): void
     {
         $document = PdfDocument::factory()->create(['is_searchable' => true]);
-        $searchablePage = PdfDocumentPage::factory()->create([
+        $searchablePage = PdfDocumentPage::factory()->withContent('Some content')->create([
             'pdf_document_id' => $document->id,
             'is_parsed' => true,
-            'content' => 'Some content',
             'status' => 'completed',
         ]);
 
@@ -219,10 +213,9 @@ class PdfDocumentPageTest extends TestCase
             'title' => 'Test Document',
         ]);
         
-        $page = PdfDocumentPage::factory()->create([
+        $page = PdfDocumentPage::factory()->withContent('Test content')->create([
             'pdf_document_id' => $document->id,
             'page_number' => 1,
-            'content' => 'Test content',
         ]);
 
         $searchableArray = $page->toSearchableArray();
@@ -239,14 +232,16 @@ class PdfDocumentPageTest extends TestCase
         $this->assertEquals('Test content', $searchableArray['content']);
     }
 
-    public function test_casts_metadata_as_array(): void
+    public function test_stores_metadata_as_key_value_rows(): void
     {
-        $metadata = ['width' => 800, 'height' => 600];
-        $page = PdfDocumentPage::factory()->create(['metadata' => $metadata]);
+        $page = PdfDocumentPage::factory()->create();
 
-        $this->assertIsArray($page->metadata);
-        $this->assertEquals(800, $page->metadata['width']);
-        $this->assertEquals(600, $page->metadata['height']);
+        $page->setMetadata('width', 800);
+        $page->setMetadata('height', 600);
+
+        $this->assertEquals(800, $page->getMetadata('width'));
+        $this->assertEquals(600, $page->getMetadata('height'));
+        $this->assertEquals(['width' => 800, 'height' => 600], $page->fresh()->getAllMetadata());
     }
 
     public function test_soft_deletes(): void
@@ -265,9 +260,6 @@ class PdfDocumentPageTest extends TestCase
         $page = PdfDocumentPage::factory()->create();
 
         $this->assertIsString($page->id);
-        $this->assertMatchesRegularExpression(
-            '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i',
-            $page->id
-        );
+        $this->assertTrue(Str::isUuid($page->id));
     }
 }

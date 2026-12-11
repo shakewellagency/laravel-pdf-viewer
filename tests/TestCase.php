@@ -11,12 +11,67 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Orchestra\Testbench\TestCase as Orchestra;
+use Symfony\Component\Process\ExecutableFinder;
 use Shakewellagency\LaravelPdfViewer\Providers\PdfViewerServiceProvider;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 abstract class TestCase extends Orchestra
 {
     use RefreshDatabase, WithFaker;
+
+    /**
+     * Reason given by tests that cover package behaviour that is currently broken.
+     * Remove the skip once the follow-up ticket is fixed.
+     */
+    protected const KNOWN_BUG = 'Known package bug, see the follow-up ticket to 14zryuruwqu';
+
+    protected function skipKnownBug(string $detail): void
+    {
+        $this->markTestSkipped(self::KNOWN_BUG.': '.$detail);
+    }
+
+    /**
+     * Build a valid PDF with one page per entry, each page showing its lines of text.
+     *
+     * @param  array<int, array<int, string>>  $pages
+     */
+    protected function makePdf(array $pages): string
+    {
+        $pdf = new \TCPDF();
+        $pdf->setPrintHeader(false);
+        $pdf->setPrintFooter(false);
+        $pdf->SetFont('helvetica', '', 12);
+
+        foreach ($pages as $lines) {
+            $pdf->AddPage();
+
+            foreach ($lines as $line) {
+                $pdf->Cell(0, 10, $line, 0, 1);
+            }
+        }
+
+        return $pdf->Output('', 'S');
+    }
+
+    /**
+     * Search uses MySQL MATCH ... AGAINST, which SQLite does not support.
+     */
+    protected function requireFulltextSearch(): void
+    {
+        if (DB::getDriverName() === 'sqlite') {
+            $this->markTestSkipped('Fulltext search not available in SQLite');
+        }
+    }
+
+    /**
+     * Text extraction shells out to pdftotext (poppler-utils).
+     */
+    protected function requirePdftotext(): void
+    {
+        if ((new ExecutableFinder())->find('pdftotext') === null) {
+            $this->markTestSkipped('pdftotext (poppler-utils) is not installed');
+        }
+    }
 
     protected function setUp(): void
     {
@@ -83,6 +138,9 @@ abstract class TestCase extends Orchestra
     
     protected function defineEnvironment($app)
     {
+        // Encrypted casts and signed URLs need an application key
+        $app['config']->set('app.key', 'base64:'.base64_encode(random_bytes(32)));
+
         // Set up cache stores first
         $app['config']->set('cache.default', 'array');
         $app['config']->set('cache.stores.array', [

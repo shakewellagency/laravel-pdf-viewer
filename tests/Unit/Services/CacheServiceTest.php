@@ -79,6 +79,9 @@ class CacheServiceTest extends TestCase
     {
         $hash = 'test-document-hash';
 
+        // Without cache tags, the service looks the document up to find its page keys
+        PdfDocument::factory()->create(['hash' => $hash, 'page_count' => 1]);
+
         // Cache some data
         $this->cacheService->cacheDocumentMetadata($hash, ['title' => 'Test']);
         $this->cacheService->cachePageContent($hash, 1, ['text' => 'Content']);
@@ -95,7 +98,7 @@ class CacheServiceTest extends TestCase
     public function test_warm_document_cache_preloads_data(): void
     {
         $document = PdfDocument::factory()
-            ->has(\Shakewellagency\LaravelPdfViewer\Models\PdfDocumentPage::class, 3)
+            ->has(\Shakewellagency\LaravelPdfViewer\Models\PdfDocumentPage::factory()->count(3), 'pages')
             ->create([
                 'title' => 'Test Document',
                 'page_count' => 3,

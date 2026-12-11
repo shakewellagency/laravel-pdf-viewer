@@ -3,6 +3,7 @@
 namespace Shakewellagency\LaravelPdfViewer\Tests\Unit\Models;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Shakewellagency\LaravelPdfViewer\Models\PdfDocument;
 use Shakewellagency\LaravelPdfViewer\Models\PdfDocumentPage;
 use Shakewellagency\LaravelPdfViewer\Tests\TestCase;
@@ -167,13 +168,18 @@ class PdfDocumentTest extends TestCase
         $this->assertLessThanOrEqual(16, $processingTime->totalMinutes);
     }
 
-    public function test_casts_metadata_as_array(): void
+    public function test_stores_metadata_as_key_value_rows(): void
     {
-        $metadata = ['author' => 'Test Author', 'subject' => 'Test Subject'];
-        $document = PdfDocument::factory()->create(['metadata' => $metadata]);
+        $document = PdfDocument::factory()->create();
 
-        $this->assertIsArray($document->metadata);
-        $this->assertEquals('Test Author', $document->metadata['author']);
+        $document->setMetadata('author', 'Test Author');
+        $document->setMetadata('subject', 'Test Subject');
+
+        $this->assertEquals('Test Author', $document->getMetadata('author'));
+        $this->assertEquals(
+            ['author' => 'Test Author', 'subject' => 'Test Subject'],
+            $document->fresh()->getAllMetadata()
+        );
     }
 
     public function test_soft_deletes(): void
@@ -192,9 +198,6 @@ class PdfDocumentTest extends TestCase
         $document = PdfDocument::factory()->create();
 
         $this->assertIsString($document->id);
-        $this->assertMatchesRegularExpression(
-            '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i',
-            $document->id
-        );
+        $this->assertTrue(Str::isUuid($document->id));
     }
 }

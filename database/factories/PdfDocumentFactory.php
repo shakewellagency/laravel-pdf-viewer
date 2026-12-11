@@ -24,12 +24,6 @@ class PdfDocumentFactory extends Factory
             'page_count' => $this->faker->numberBetween(1, 100),
             'status' => $this->faker->randomElement(['uploaded', 'processing', 'completed', 'failed']),
             'is_searchable' => $this->faker->boolean(80), // 80% chance of being searchable
-            'metadata' => [
-                'author' => $this->faker->name(),
-                'subject' => $this->faker->words(3, true),
-                'keywords' => $this->faker->words(5, true),
-                'creator' => $this->faker->company(),
-            ],
             'processing_started_at' => $this->faker->optional(0.7)->dateTimeBetween('-1 week', 'now'),
             'processing_completed_at' => $this->faker->optional(0.5)->dateTimeBetween('-1 week', 'now'),
             'processing_error' => $this->faker->optional(0.1)->sentence(),
@@ -104,13 +98,19 @@ class PdfDocumentFactory extends Factory
             ]),
             'filename' => $aviationFilename,
             'original_filename' => $aviationFilename,
-            'metadata' => [
+        ])->afterCreating(function (PdfDocument $document) {
+            // Metadata lives in pdf_document_metadata since the JSON column was dropped
+            $metadata = [
                 'author' => 'Aviation Authority',
                 'subject' => 'Aviation Safety and Operations',
                 'keywords' => 'aviation, safety, aircraft, procedures, maintenance',
                 'creator' => 'Aviation Documentation System',
                 'category' => 'Aviation Technical Manual',
-            ],
-        ]);
+            ];
+
+            foreach ($metadata as $key => $value) {
+                $document->setMetadata($key, $value);
+            }
+        });
     }
 }
