@@ -24,9 +24,9 @@ A clear and concise description of what you expected to happen.
 If applicable, add screenshots to help explain your problem.
 
 **Environment:**
- - PHP Version: [e.g. 8.2.0]
- - Laravel Version: [e.g. 11.9.0]
- - Package Version: [e.g. 1.0.0]
+ - PHP Version: [e.g. 8.3.0]
+ - Laravel Version: [e.g. 13.0.0]
+ - Package Version: [e.g. 3.0.0]
  - Database: [e.g. MySQL 8.0]
  - Queue Driver: [e.g. Redis, Database]
 

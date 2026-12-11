@@ -7,8 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-11
+
+### Added
+- **Laravel 13 support**: `illuminate/*` now allows `^12.0|^13.0` and `orchestra/testbench` `^10.0|^11.0`. Laravel 13 needs PHP 8.3 or later.
+
 ### Removed
-- **Laravel 11 support**: `illuminate/*` now requires `^12.0` and `orchestra/testbench` `^10.0`. Every Laravel 11 release has unfixed security advisories, so Composer no longer installs it by default. Apps still on Laravel 11 can stay on v2.5.x.
+- **Laravel 11 support**: Laravel 11 is no longer supported. Every Laravel 11 release has unfixed security advisories, so Composer no longer installs it by default. Apps still on Laravel 11 can stay on v2.5.x.
 
 ## [1.0.2] - 2025-08-22
 
